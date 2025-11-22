@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
-import { 
-  ShoppingBag, 
-  AlertTriangle, 
-  Users, 
-  TrendingUp, 
+import {
+  ShoppingBag,
+  AlertTriangle,
+  Users,
+  TrendingUp,
 } from "lucide-react";
 import {
   Sheet,
@@ -45,13 +45,13 @@ interface DashboardProps {
   totalProducts: number;
 }
 
-export function DashboardGrid({ 
-  lowStockProducts, 
-  activeOrders, 
-  totalCustomers, 
-  totalProducts 
+export function DashboardGrid({
+  lowStockProducts,
+  activeOrders,
+  totalCustomers,
+  totalProducts
 }: DashboardProps) {
-  
+
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const router = useRouter();
 
@@ -84,8 +84,8 @@ export function DashboardGrid({
       background: <div className="absolute right-0 top-0 h-[300px] w-[600px] opacity-10 bg-gradient-to-bl from-green-500 to-transparent" />,
       Icon: Users,
       description: `${totalCustomers} registered dessert lovers.`,
-      href: "/admin/settings", 
-      cta: "View Settings",
+      href: "/admin/users",
+      cta: "View Customers",
     },
     {
       id: "menu",

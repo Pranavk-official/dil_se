@@ -5,8 +5,15 @@ export const dynamic = "force-dynamic";
 
 export default async function CartPage() {
   const cart = await getCartAction();
-  // Even if null, pass empty array, Client Component handles guest logic
-  const items = cart ? cart.items : [];
+  
+  // Serialize Decimal to Number before passing to Client Component
+  const items = cart ? cart.items.map(item => ({
+    ...item,
+    product: {
+      ...item.product,
+      price: Number(item.product.price)
+    }
+  })) : [];
 
   return <CartContents serverCartItems={items} />;
 }

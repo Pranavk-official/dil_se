@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🍞 Dil Se Bakery
 
-## Getting Started
+A full-stack, production-grade e-commerce application for a bakery, built with the latest web technologies. It features sophisticated business logic for order queuing, inventory management, and a robust admin dashboard.
 
-First, run the development server:
+## ⚡ Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Runtime:** Bun
+- **Language:** TypeScript
+- **Database:** PostgreSQL (Primary), Redis (Caching & Locking)
+- **ORM:** Prisma (v5 Stable)
+- **State Management:** Jotai (Client), TanStack Query (Async Server State)
+- **UI/Styling:** Tailwind CSS, Shadcn UI, Magic UI (Bento Grid), Lucide Icons
+- **Authentication:** JWT with Email OTP (Nodemailer)
+- **Validation:** Zod & React Hook Form
+- **Media:** Cloudinary
+
+## ✨ Key Features
+
+### 🛍️ Customer Experience
+- **Smart Cart:** Guest cart functionality with automatic merging upon login.
+- **Real-time Stock:** Prevents ordering more items than available.
+- **Time Slot Picker:** Intelligent pickup scheduling (11 AM - 11 PM window, Next Day logic).
+- **Responsive Design:** Beautiful product cards with image cropping and zoom capabilities.
+- **Search & Filter:** Debounced search and category filtering.
+
+### 🛡️ Admin Dashboard
+- **Bento Grid Layout:** Interactive dashboard overviewing Active Orders and Low Stock.
+- **Order Management:** Kanban-style status updates (Pending -> Preparing -> Ready -> Completed).
+- **Inventory Control:** Full CRUD for Products and Categories with Soft Delete.
+- **User Management:** Track active users with "Online" status indicators.
+- **Business Settings:** Configure operating hours and off-days dynamically.
+
+### ⚙️ Backend Logic
+- **Sequential Queuing:** Calculates pickup times based on baking duration of current active orders.
+- **Concurrency Control:** Redis Mutex locks to prevent race conditions during checkout.
+- **Rate Limiting:** Redis-based token bucket to prevent API abuse.
+- **Strict Typing:** Shared Zod schemas between client forms and server actions.
+
+## 🚀 Getting Started
+
+### Prerequisites
+- [Bun](https://bun.sh/) installed
+- [Docker](https://www.docker.com/) & Docker Compose
+
+### 1. Environment Setup
+
+Create a `.env` file in the root directory:
+
+```env
+# Database
+DATABASE_URL="postgresql://myuser:mypassword@localhost:5432/dil_se_bakery?schema=public"
+REDIS_URL="redis://localhost:6379"
+
+# Auth
+NEXTAUTH_SECRET="your_secure_random_string"
+NEXTAUTH_URL="http://localhost:3000"
+
+# Email (SMTP)
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_USER="your_email@example.com"
+SMTP_PASS="your_app_password"
+
+# Cloudinary (Images)
+CLOUDINARY_CLOUD_NAME="your_cloud_name"
+CLOUDINARY_API_KEY="your_api_key"
+CLOUDINARY_API_SECRET="your_api_secret"
+
+# Node Environment
+NODE_ENV="development"
+```
+
+### 2. Install & Run Infrastructure
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+# Install dependencies
+bun install
+
+# Start Database & Redis containers
+docker-compose up -d
+```
+
+### 3. Database Migration & Seeding
+
+```bash
+# Apply migrations
+bunx prisma migrate dev --name init
+
+# Seed default data (Admin, Settings, Demo Products)
+bun prisma/seed.ts
+```
+
+### 4. Run Application
+
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 👤 Default Login Credentials (Dev Mode)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+When running in `development` mode, the OTP is hardcoded to `123456`.
 
-## Learn More
+- **Admin:** `admin@dilsebakery.com` / OTP: `123456`
+- **User:** `alice@example.com` / OTP: `123456`
 
-To learn more about Next.js, take a look at the following resources:
+## 🐳 Production Deployment
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The project includes a production-ready Docker setup in the `prod/` folder.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Navigate to the production folder:
+   ```bash
+   cd prod
+   ```
+2. Create/Edit `.env.prod` with real credentials.
+3. Deploy:
+   ```bash
+   ./deploy.sh
+   ```
 
-## Deploy on Vercel
+This launches a multi-stage Node.js container along with Postgres, Redis, and Adminer.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🧪 Testing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Business logic unit tests (specifically for queue calculation) are available via Vitest.
+
+```bash
+bun vitest
+```
+
+---
+
+Made with ❤️ by Arch Lad

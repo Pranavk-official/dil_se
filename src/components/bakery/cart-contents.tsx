@@ -7,13 +7,17 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 
-interface ServerCartItem {
+// Define the interface to expect a number for price
+export interface ServerCartItem {
   id: string;
   quantity: number;
   product: {
     id: string;
     name: string;
-    price: any; // Decimal from Prisma needs handling if not serialized, but here we rely on display
+    price: number; // Strictly number now
+    imageUrl: string | null;
+    isPreBaked: boolean;
+    bakingTimeMinutes: number;
   };
 }
 
@@ -24,15 +28,13 @@ export function CartContents({ serverCartItems }: { serverCartItems: ServerCartI
 
   useEffect(() => setIsMounted(true), []);
 
-  // Decide which items to show
+  // Decide which items to show (User DB items vs Guest Local items)
+  // We cast guestCart items to match ServerCartItem shape if needed, 
+  // but for calculation they are compatible enough (both have product.price as number)
   const items = user ? serverCartItems : guestCart;
   
-  // Helper to calculate total (handles both Decimal and Number types loosely)
   const total = items.reduce((acc, item) => {
-    const price = typeof item.product.price === 'object' 
-      ? Number(item.product.price) 
-      : item.product.price;
-    return acc + (price * item.quantity);
+    return acc + (item.product.price * item.quantity);
   }, 0);
 
   const removeFromGuestCart = (index: number) => {
@@ -57,10 +59,6 @@ export function CartContents({ serverCartItems }: { serverCartItems: ServerCartI
       <h1 className="text-2xl font-bold mb-6">Your Cart {user ? "(Member)" : "(Guest)"}</h1>
       <div className="space-y-4">
         {items.map((item, idx) => {
-          const price = typeof item.product.price === 'object' 
-            ? Number(item.product.price) 
-            : item.product.price;
-
           return (
             <div key={idx} className="flex justify-between items-center p-4 border rounded-lg bg-white shadow-sm">
               <div>
@@ -68,7 +66,7 @@ export function CartContents({ serverCartItems }: { serverCartItems: ServerCartI
                 <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
               </div>
               <div className="flex items-center gap-4">
-                <div className="font-bold">₹{(price * item.quantity).toFixed(2)}</div>
+                <div className="font-bold">₹{(item.product.price * item.quantity).toFixed(2)}</div>
                 {!user && (
                   <Button variant="ghost" size="icon" className="text-red-500" onClick={() => removeFromGuestCart(idx)}>
                     <Trash2 className="h-4 w-4" />

@@ -6,6 +6,7 @@ import { StatusToggle } from "@/components/bakery/status-toggle";
 import { EditCategoryDialog } from "@/components/bakery/edit-category-dialog";
 import { SearchBar } from "@/components/shared/search-bar";
 import { PaginationControls } from "@/components/bakery/pagination-controls";
+import { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export default async function CategoriesPage({
   const pageSize = 10;
   const skip = (page - 1) * pageSize;
 
-  const whereClause = query ? {
+  // FIX: Explicitly type the where clause to satisfy Prisma's QueryMode
+  const whereClause: Prisma.ProductCategoryWhereInput = query ? {
     name: { contains: query, mode: 'insensitive' }
   } : {};
 

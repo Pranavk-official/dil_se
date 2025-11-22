@@ -2,7 +2,7 @@ import { getSessionAction } from "@/actions/auth-actions";
 import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 import { ReorderButton } from "@/components/bakery/reorder-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function ProfilePage() {
 
       <div className="space-y-6">
         {orders.length === 0 && <p>No past orders found.</p>}
-        
+
         {orders.map(order => (
           <Card key={order.id}>
             <CardHeader className="bg-slate-50 py-3">

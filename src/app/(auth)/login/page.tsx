@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useAtom } from "jotai";
 import { userAtom, guestCartAtom } from "@/lib/store";
 import { requestOtpAction, verifyOtpAction } from "@/actions/auth-actions";
-import { mergeGuestCartAction } from "@/actions/order-actions"; // New import
+import { mergeGuestCartAction } from "@/actions/order-actions";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,13 +25,13 @@ import {
 } from "@/components/ui/form";
 import { toast } from "sonner";
 
-export default function LoginPage() {
+function LoginContent() {
   const [step, setStep] = useState<"EMAIL" | "OTP">("EMAIL");
   const [emailForOtp, setEmailForOtp] = useState(""); 
   const [serverError, setServerError] = useState("");
   
   const [user, setUser] = useAtom(userAtom);
-  const [guestCart, setGuestCart] = useAtom(guestCartAtom); // Access guest cart
+  const [guestCart, setGuestCart] = useAtom(guestCartAtom);
   
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -72,17 +72,15 @@ export default function LoginPage() {
     }
   }, [emailForOtp, otpForm]);
 
-  // --- MERGE LOGIC ---
   const mergeCartMutation = useMutation({
     mutationFn: async () => {
       if (guestCart.length > 0) {
-        // Only map what the server needs: id and qty
         const itemsToMerge = guestCart.map(i => ({ productId: i.productId, quantity: i.quantity }));
         await mergeGuestCartAction(itemsToMerge);
       }
     },
     onSuccess: () => {
-      setGuestCart([]); // Clear local cart
+      setGuestCart([]);
       toast.success("Cart items synced!");
     },
     onError: (err) => console.error("Merge failed", err)
@@ -100,12 +98,10 @@ export default function LoginPage() {
         setUser({ userId: userData.id, email: userData.email, role: userData.role });
         toast.success("Welcome back!");
 
-        // 1. Merge Cart if exists
         if (guestCart.length > 0) {
           await mergeCartMutation.mutateAsync();
         }
 
-        // 2. Redirect
         if (userData.role === "ADMIN") {
           router.push("/admin");
         } else {
@@ -121,90 +117,98 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex h-screen items-center justify-center bg-slate-50">
-      <Card className="w-[400px]">
-        <CardHeader>
-          <CardTitle className="text-center">
-            {step === "EMAIL" ? "Log In / Sign Up" : "Verify Your Email"}
-          </CardTitle>
-        </CardHeader>
-        
-        <CardContent className="space-y-4">
-          {serverError && (
-            <Alert variant="destructive">
-              <AlertDescription>{serverError}</AlertDescription>
-            </Alert>
-          )}
+    <Card className="w-[400px]">
+      <CardHeader>
+        <CardTitle className="text-center">
+          {step === "EMAIL" ? "Log In / Sign Up" : "Verify Your Email"}
+        </CardTitle>
+      </CardHeader>
+      
+      <CardContent className="space-y-4">
+        {serverError && (
+          <Alert variant="destructive">
+            <AlertDescription>{serverError}</AlertDescription>
+          </Alert>
+        )}
 
-          {step === "EMAIL" ? (
-            <Form {...emailForm}>
-              <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
-                <FormField
-                  control={emailForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email Address</FormLabel>
-                      <FormControl>
-                        <Input placeholder="name@example.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={requestOtpMutation.isPending}
-                >
-                  {requestOtpMutation.isPending ? "Sending OTP..." : "Send Code"}
-                </Button>
-              </form>
-            </Form>
-          ) : (
-            <Form {...otpForm}>
-              <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="space-y-4">
-                <div className="text-sm text-center mb-2 text-muted-foreground">
-                  Code sent to <strong>{emailForOtp}</strong>
-                </div>
-                <FormField
-                  control={otpForm.control}
-                  name="otp"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Enter Code</FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="123456" 
-                          className="text-center text-2xl tracking-widest" 
-                          maxLength={6} 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={verifyOtpMutation.isPending || mergeCartMutation.isPending}
-                >
-                  {verifyOtpMutation.isPending || mergeCartMutation.isPending ? "Verifying & Syncing..." : "Verify & Login"}
-                </Button>
-                <Button 
-                  type="button" 
-                  variant="ghost" 
-                  className="w-full" 
-                  onClick={() => setStep("EMAIL")}
-                >
-                  Back to Email
-                </Button>
-              </form>
-            </Form>
-          )}
-        </CardContent>
-      </Card>
+        {step === "EMAIL" ? (
+          <Form {...emailForm}>
+            <form onSubmit={emailForm.handleSubmit(onEmailSubmit)} className="space-y-4">
+              <FormField
+                control={emailForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email Address</FormLabel>
+                    <FormControl>
+                      <Input placeholder="name@example.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={requestOtpMutation.isPending}
+              >
+                {requestOtpMutation.isPending ? "Sending OTP..." : "Send Code"}
+              </Button>
+            </form>
+          </Form>
+        ) : (
+          <Form {...otpForm}>
+            <form onSubmit={otpForm.handleSubmit(onOtpSubmit)} className="space-y-4">
+              <div className="text-sm text-center mb-2 text-muted-foreground">
+                Code sent to <strong>{emailForOtp}</strong>
+              </div>
+              <FormField
+                control={otpForm.control}
+                name="otp"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Enter Code</FormLabel>
+                    <FormControl>
+                      <Input 
+                        placeholder="123456" 
+                        className="text-center text-2xl tracking-widest" 
+                        maxLength={6} 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={verifyOtpMutation.isPending || mergeCartMutation.isPending}
+              >
+                {verifyOtpMutation.isPending || mergeCartMutation.isPending ? "Verifying & Syncing..." : "Verify & Login"}
+              </Button>
+              <Button 
+                type="button" 
+                variant="ghost" 
+                className="w-full" 
+                onClick={() => setStep("EMAIL")}
+              >
+                Back to Email
+              </Button>
+            </form>
+          </Form>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <div className="flex h-screen items-center justify-center bg-slate-50">
+      <Suspense fallback={<div className="text-center p-10">Loading login...</div>}>
+        <LoginContent />
+      </Suspense>
     </div>
   );
 }

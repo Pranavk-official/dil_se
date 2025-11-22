@@ -25,7 +25,7 @@ export function CategoryFilter({ categories }: Props) {
 
   return (
     <div className="flex gap-2 overflow-x-auto pb-4 mb-6 scrollbar-hide">
-      <Button 
+      <Button
         variant={currentCategory === "all" ? "default" : "outline"}
         onClick={() => handleFilter("all")}
         className="rounded-full"

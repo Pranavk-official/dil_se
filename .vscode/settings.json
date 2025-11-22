@@ -1,5 +1,5 @@
 {
-    "eslint.enable": true,
-    "editor.formatOnSave": true,
-    "editor.autoClosingBrackets": "always"
+  "eslint.enable": true,
+  "editor.formatOnSave": true,
+  "editor.autoClosingBrackets": "always"
 }

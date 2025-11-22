@@ -10,6 +10,7 @@ import { EditProductDialog } from "@/components/bakery/edit-product-dialog";
 import { SearchBar } from "@/components/shared/search-bar";
 import { PaginationControls } from "@/components/bakery/pagination-controls";
 import { Plus } from "lucide-react";
+import { Prisma } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,8 @@ export default async function AdminProductsPage({
   const pageSize = 10;
   const skip = (page - 1) * pageSize;
 
-  const whereClause: any = query ? {
+  // FIX: Explicitly type the where clause
+  const whereClause: Prisma.ProductWhereInput = query ? {
     OR: [
       { name: { contains: query, mode: 'insensitive' } },
       { description: { contains: query, mode: 'insensitive' } }

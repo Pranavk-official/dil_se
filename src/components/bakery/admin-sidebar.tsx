@@ -11,7 +11,8 @@ import {
   ListTree, 
   Settings, 
   LogOut,
-  ChefHat
+  ChefHat,
+  Users
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth-actions";
 import { useSetAtom } from "jotai";
@@ -22,6 +23,7 @@ const navItems = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: ListTree },
+  { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { Role } from '../generated/prisma';
+import { Role } from '@prisma/client';
 
 async function main() {
   console.log('🚀 Starting Database Seed...')

@@ -26,7 +26,7 @@ export default async function ShopHome({
       orderBy: { displayOrder: 'asc' }
     }),
     prisma.product.findMany({
-      where: { 
+      where: {
         isActive: true,
         AND: [
           categorySlug ? { category: { slug: categorySlug } } : {},
@@ -69,11 +69,11 @@ export default async function ShopHome({
       <header className="mb-8 text-center py-10 bg-gradient-to-b from-amber-50 to-transparent rounded-3xl">
         <h1 className="text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Dil Se Bakery</h1>
         <div className="mt-6 flex flex-col sm:flex-row justify-center items-center gap-3">
-           <SearchBar placeholder="Search for treats..." className="w-full sm:w-96" />
-           <div className="flex gap-2 mt-2 sm:mt-0">
-             <Link href="/profile"><Button variant="outline" className="rounded-full">Track Order</Button></Link>
-             <Link href="/cart"><Button className="rounded-full">View Cart</Button></Link>
-           </div>
+          <SearchBar placeholder="Search for treats..." className="w-full sm:w-96" />
+          <div className="flex gap-2 mt-2 sm:mt-0">
+            <Link href="/profile"><Button variant="outline" className="rounded-full">Track Order</Button></Link>
+            <Link href="/cart"><Button className="rounded-full">View Cart</Button></Link>
+          </div>
         </div>
       </header>
 
@@ -88,7 +88,7 @@ export default async function ShopHome({
         </div>
       ) : (
         <div className="text-center py-20 text-muted-foreground bg-slate-50 rounded-xl border border-dashed">
-          <p>No treats found matching "{query}"</p>
+          <p>No treats found matching &quot;{query}&quot;</p>
           <Link href="/"><Button variant="link">Clear filters</Button></Link>
         </div>
       )}
