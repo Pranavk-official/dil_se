@@ -6,7 +6,14 @@ import { useState } from "react";
 import { Toaster } from "sonner"; 
 
 export default function RootProvider({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
+  // Ensure QueryClient is created once per browser session
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 60 * 1000, // 1 minute
+      },
+    },
+  }));
 
   return (
     <QueryClientProvider client={queryClient}>

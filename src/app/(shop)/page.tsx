@@ -18,11 +18,11 @@ export default async function ShopHome({
   // 1. Fetch Settings for Banner
   const settings = await prisma.bakerySettings.findMany();
   const getVal = (key: string) => settings.find(s => s.settingKey === key)?.settingValue;
-
+  
   const openTime = getVal('business_hours_open') || "11:00";
   const closeTime = getVal('business_hours_close') || "23:00";
   const offDays = JSON.parse(getVal('off_days') || '[]');
-
+  
   const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
   const isClosedToday = offDays.includes(today);
 
@@ -32,7 +32,7 @@ export default async function ShopHome({
     orderBy: { displayOrder: 'asc' }
   });
 
-  // 3. Fetch Products (Filtered)
+  // 3. Fetch Products
   const whereClause: any = { isActive: true };
   if (categorySlug) {
     whereClause.category = { slug: categorySlug };
@@ -44,6 +44,12 @@ export default async function ShopHome({
     include: { category: true }
   });
 
+  // 4. Serialize Products (CRITICAL STEP: Convert Decimal to Number)
+  const serializedProducts = products.map(p => ({
+    ...p,
+    price: Number(p.price) 
+  }));
+
   return (
     <main className="container mx-auto p-4 md:p-8">
       {/* Hero Section */}
@@ -53,25 +59,25 @@ export default async function ShopHome({
           Artisanal breads, custom cakes, and daily pastries baked with love and tradition.
         </p>
         <div className="mt-6 flex justify-center gap-3">
-          <Link href="/profile"><Button variant="outline" className="rounded-full">Track Order</Button></Link>
-          <Link href="/cart"><Button className="rounded-full">View Cart</Button></Link>
+           <Link href="/profile"><Button variant="outline" className="rounded-full">Track Order</Button></Link>
+           <Link href="/cart"><Button className="rounded-full">View Cart</Button></Link>
         </div>
       </header>
 
       {/* Operational Status */}
-      <StoreStatusBanner
-        openTime={openTime}
-        closeTime={closeTime}
-        isClosedToday={isClosedToday}
+      <StoreStatusBanner 
+        openTime={openTime} 
+        closeTime={closeTime} 
+        isClosedToday={isClosedToday} 
       />
 
       {/* Filters */}
       <CategoryFilter categories={categories} />
 
       {/* Product Grid */}
-      {products.length > 0 ? (
+      {serializedProducts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {products.map(p => (
+          {serializedProducts.map(p => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>

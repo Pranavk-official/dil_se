@@ -9,6 +9,7 @@ import { addToCartAction } from "@/actions/order-actions";
 import { toast } from "sonner";
 import { Clock, ShoppingBag } from "lucide-react";
 
+// Define the shape of the product prop (Price is number, not Decimal)
 export type SerializedProduct = Omit<Product, "price"> & { price: number };
 
 export function ProductCard({ product }: { product: SerializedProduct }) {

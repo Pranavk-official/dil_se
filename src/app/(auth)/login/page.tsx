@@ -22,6 +22,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [step, setStep] = useState<"EMAIL" | "OTP">("EMAIL");
@@ -47,6 +48,7 @@ export default function LoginPage() {
     onSuccess: (_, variables) => {
       setEmailForOtp(variables.email);
       setStep("OTP");
+      toast.info("OTP Sent! Check console in Dev.");
     },
     onError: (err) => setServerError(err.message),
   });
@@ -61,7 +63,7 @@ export default function LoginPage() {
     defaultValues: { email: "", otp: "" },
   });
 
-  // FIX: Sync the email to the OTP form when it changes
+  // Sync email to the second form
   useEffect(() => {
     if (emailForOtp) {
       otpForm.setValue("email", emailForOtp);
@@ -77,15 +79,22 @@ export default function LoginPage() {
     },
     onSuccess: (user) => {
       if (user) {
+        // 1. Set Global State
         setUser({ userId: user.id, email: user.email, role: user.role });
-        router.push("/profile");
+        toast.success("Welcome back!");
+
+        // 2. Conditional Redirect based on Role
+        if (user.role === "ADMIN") {
+          router.push("/admin");
+        } else {
+          router.push("/"); // Redirect users to Home (Shop) instead of Profile
+        }
       }
     },
     onError: (err) => setServerError(err.message),
   });
 
   function onOtpSubmit(data: OtpFormData) {
-    // Now 'data' contains both email (from setValue) and otp (from input)
     verifyOtpMutation.mutate(data);
   }
 
