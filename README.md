@@ -119,13 +119,6 @@ The project includes a production-ready Docker setup in the `prod/` folder.
 
 This launches a multi-stage Node.js container along with Postgres, Redis, and Adminer.
 
-## 🧪 Testing
-
-Business logic unit tests (specifically for queue calculation) are available via Vitest.
-
-```bash
-bun vitest
-```
 
 ---
 
