@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { useSetAtom } from "jotai";
-import { userAtom } from "@/lib/store";
+import { useAtom } from "jotai";
+import { userAtom, guestCartAtom } from "@/lib/store";
 import { requestOtpAction, verifyOtpAction } from "@/actions/auth-actions";
-import { useRouter } from "next/navigation";
+import { mergeGuestCartAction } from "@/actions/order-actions"; // New import
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { emailSchema, otpSchema, EmailFormData, OtpFormData } from "@/lib/validators/auth";
@@ -29,10 +30,13 @@ export default function LoginPage() {
   const [emailForOtp, setEmailForOtp] = useState(""); 
   const [serverError, setServerError] = useState("");
   
-  const setUser = useSetAtom(userAtom);
+  const [user, setUser] = useAtom(userAtom);
+  const [guestCart, setGuestCart] = useAtom(guestCartAtom); // Access guest cart
+  
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectUrl = searchParams.get("redirect") || "/";
 
-  // --- FORM 1: EMAIL STEP ---
   const emailForm = useForm<EmailFormData>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: "" },
@@ -57,18 +61,32 @@ export default function LoginPage() {
     requestOtpMutation.mutate(data);
   }
 
-  // --- FORM 2: OTP STEP ---
   const otpForm = useForm<OtpFormData>({
     resolver: zodResolver(otpSchema),
     defaultValues: { email: "", otp: "" },
   });
 
-  // Sync email to the second form
   useEffect(() => {
     if (emailForOtp) {
       otpForm.setValue("email", emailForOtp);
     }
   }, [emailForOtp, otpForm]);
+
+  // --- MERGE LOGIC ---
+  const mergeCartMutation = useMutation({
+    mutationFn: async () => {
+      if (guestCart.length > 0) {
+        // Only map what the server needs: id and qty
+        const itemsToMerge = guestCart.map(i => ({ productId: i.productId, quantity: i.quantity }));
+        await mergeGuestCartAction(itemsToMerge);
+      }
+    },
+    onSuccess: () => {
+      setGuestCart([]); // Clear local cart
+      toast.success("Cart items synced!");
+    },
+    onError: (err) => console.error("Merge failed", err)
+  });
 
   const verifyOtpMutation = useMutation({
     mutationFn: async (data: OtpFormData) => {
@@ -77,17 +95,21 @@ export default function LoginPage() {
       if (!result.success) throw new Error(result.message);
       return result.user;
     },
-    onSuccess: (user) => {
-      if (user) {
-        // 1. Set Global State
-        setUser({ userId: user.id, email: user.email, role: user.role });
+    onSuccess: async (userData) => {
+      if (userData) {
+        setUser({ userId: userData.id, email: userData.email, role: userData.role });
         toast.success("Welcome back!");
 
-        // 2. Conditional Redirect based on Role
-        if (user.role === "ADMIN") {
+        // 1. Merge Cart if exists
+        if (guestCart.length > 0) {
+          await mergeCartMutation.mutateAsync();
+        }
+
+        // 2. Redirect
+        if (userData.role === "ADMIN") {
           router.push("/admin");
         } else {
-          router.push("/"); // Redirect users to Home (Shop) instead of Profile
+          router.push(redirectUrl);
         }
       }
     },
@@ -166,9 +188,9 @@ export default function LoginPage() {
                 <Button 
                   type="submit" 
                   className="w-full" 
-                  disabled={verifyOtpMutation.isPending}
+                  disabled={verifyOtpMutation.isPending || mergeCartMutation.isPending}
                 >
-                  {verifyOtpMutation.isPending ? "Verifying..." : "Verify & Login"}
+                  {verifyOtpMutation.isPending || mergeCartMutation.isPending ? "Verifying & Syncing..." : "Verify & Login"}
                 </Button>
                 <Button 
                   type="button" 

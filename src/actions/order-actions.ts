@@ -157,3 +157,57 @@ export async function placeOrderAction(rawInput: z.infer<typeof checkoutSchema>)
     return { success: false, message: e.message || "Order placement failed" };
   }
 }
+
+// --- MERGE GUEST CART ---
+export async function mergeGuestCartAction(guestItems: { productId: string; quantity: number }[]) {
+  const session = await getSessionAction();
+  if (!session) return { success: false, message: "Unauthorized" };
+
+  try {
+    // Get or Create Cart
+    let cart = await prisma.cart.findUnique({ where: { userId: session.userId } });
+    if (!cart) {
+      cart = await prisma.cart.create({ data: { userId: session.userId } });
+    }
+
+    // Transaction to upsert all items
+    await prisma.$transaction(async (tx) => {
+      for (const item of guestItems) {
+        await tx.cartItem.upsert({
+          where: { cartId_productId: { cartId: cart.id, productId: item.productId } },
+          // If exists, add to existing quantity
+          update: { quantity: { increment: item.quantity } },
+          // If new, create
+          create: { cartId: cart.id, productId: item.productId, quantity: item.quantity }
+        });
+      }
+    });
+
+    revalidatePath("/cart");
+    return { success: true, message: "Cart merged successfully" };
+  } catch (e) {
+    console.error(e);
+    return { success: false, message: "Failed to merge cart" };
+  }
+}
+
+// --- REMOVE ITEM ---
+export async function removeCartItemAction(productId: string) {
+  const session = await getSessionAction();
+  if (!session) return { success: false, message: "Unauthorized" };
+
+  try {
+    const cart = await prisma.cart.findUnique({ where: { userId: session.userId } });
+    if (!cart) return { success: false, message: "Cart not found" };
+
+    await prisma.cartItem.delete({
+      where: { cartId_productId: { cartId: cart.id, productId } }
+    });
+
+    revalidatePath("/");
+    revalidatePath("/cart");
+    return { success: true, message: "Removed from cart" };
+  } catch (e) {
+    return { success: false, message: "Failed to remove item" };
+  }
+}
