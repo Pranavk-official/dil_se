@@ -21,10 +21,9 @@ export async function withRedisLock<T>(
   const lockKey = `lock:${key}`;
   const lockValue = Date.now().toString();
   
-  // Try to acquire lock: SET lockKey value NX EX ttl
-  // NX: Only set if not exists
-  // EX: Expire after seconds
-  const acquired = await redis.set(lockKey, lockValue, "NX", "EX", ttlSeconds);
+  // FIX: Changed order to (Key, Value, "EX", TTL, "NX")
+  // This matches the standard ioredis TypeScript overload
+  const acquired = await redis.set(lockKey, lockValue, "EX", ttlSeconds, "NX");
 
   if (!acquired) {
     throw new Error("System busy, please try again shortly (Lock contention).");

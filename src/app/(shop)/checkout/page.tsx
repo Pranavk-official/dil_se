@@ -27,11 +27,14 @@ export default function CheckoutPage() {
       });
     },
     onSuccess: (res) => {
-      if(res.success) {
+      // Fix: Explicit check for 'orderId' to satisfy TypeScript
+      if (res.success && "orderId" in res) {
         toast.success("Order Placed Successfully!", { description: "Order ID: " + res.orderId });
         router.push("/profile");
       } else {
-        toast.error(res.message);
+        // We safely access message or provide a default
+        const msg = "message" in res ? res.message : "Failed to place order";
+        toast.error(String(msg));
       }
     },
     onError: (e) => toast.error(e.message)
