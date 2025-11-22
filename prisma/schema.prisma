@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PREPARING
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  phone         String?
+  role          Role      @default(USER)
+  emailVerified Boolean   @default(false) @map("email_verified")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  orders        Order[]
+  cart          Cart?
+  @@map("users")
+}
+
+model VerificationCode {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  code      String
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("verification_codes")
+}
+
+model ProductCategory {
+  id           String    @id @default(uuid())
+  name         String    @unique
+  slug         String    @unique
+  description  String?
+  icon         String?
+  displayOrder Int       @default(0) @map("display_order")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  products     Product[]
+  @@map("product_categories")
+}
+
+model Product {
+  id                     String          @id @default(uuid())
+  name                   String
+  description            String?
+  price                  Decimal         @db.Decimal(10, 2)
+  categoryId             String          @map("category_id")
+  category               ProductCategory @relation(fields: [categoryId], references: [id])
+  imageUrl               String?         @map("image_url")
+  stock                  Int             @default(0)
+  reservedStock          Int             @default(0) @map("reserved_stock")
+  lowStockThreshold      Int             @default(10) @map("low_stock_threshold")
+  isPreBaked             Boolean         @default(true) @map("is_pre_baked")
+  bakingTimeMinutes      Int             @default(0) @map("baking_time_minutes")
+  preparationTimeMinutes Int             @default(5) @map("preparation_time_minutes")
+  isFeatured             Boolean         @default(false) @map("is_featured")
+  isActive               Boolean         @default(true) @map("is_active")
+  createdAt              DateTime        @default(now()) @map("created_at")
+  updatedAt              DateTime        @updatedAt @map("updated_at")
+  cartItems              CartItem[]
+  orderItems             OrderItem[]
+  @@map("products")
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique @map("user_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  items     CartItem[]
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid())
+  cartId    String   @map("cart_id")
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id                  String      @id @default(uuid())
+  userId              String      @map("user_id")
+  user                User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status              OrderStatus @default(PENDING)
+  totalAmount         Decimal     @map("total_amount") @db.Decimal(10, 2)
+  shippingAddress     String      @map("shipping_address")
+  customerPhone       String      @map("customer_phone")
+  specialInstructions String?     @map("special_instructions")
+  pickupTime          DateTime    @map("pickup_time")
+  estimatedReadyTime  DateTime    @map("estimated_ready_time")
+  isReady             Boolean     @default(false) @map("is_ready")
+  queuePosition       Int?        @map("queue_position")
+  queueStartTime      DateTime?   @map("queue_start_time")
+  createdAt           DateTime    @default(now()) @map("created_at")
+  updatedAt           DateTime    @updatedAt @map("updated_at")
+  items               OrderItem[]
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+  orderId   String   @map("order_id")
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String   @map("product_id")
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Decimal  @db.Decimal(10, 2)
+  createdAt DateTime @default(now()) @map("created_at")
+  @@map("order_items")
+}
+
+model BakerySettings {
+  id           String   @id @default(uuid())
+  settingKey   String   @unique @map("setting_key")
+  settingValue String   @map("setting_value")
+  description  String?
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  @@map("bakery_settings")
+}
