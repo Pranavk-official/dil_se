@@ -52,9 +52,6 @@ Create a `.env` file in the root directory:
 DATABASE_URL="postgresql://myuser:mypassword@localhost:5432/dil_se_bakery?schema=public"
 REDIS_URL="redis://localhost:6379"
 
-# Auth
-NEXTAUTH_SECRET="your_secure_random_string"
-NEXTAUTH_URL="http://localhost:3000"
 
 # Email (SMTP)
 SMTP_HOST="smtp.gmail.com"
