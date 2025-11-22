@@ -26,13 +26,14 @@ export function CartContents({ serverCartItems }: { serverCartItems: ServerCartI
   const [guestCart, setGuestCart] = useAtom(guestCartAtom);
   const [isMounted, setIsMounted] = useState(false);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setIsMounted(true), []);
 
   // Decide which items to show (User DB items vs Guest Local items)
   // We cast guestCart items to match ServerCartItem shape if needed, 
   // but for calculation they are compatible enough (both have product.price as number)
   const items = user ? serverCartItems : guestCart;
-  
+
   const total = items.reduce((acc, item) => {
     return acc + (item.product.price * item.quantity);
   }, 0);
@@ -77,7 +78,7 @@ export function CartContents({ serverCartItems }: { serverCartItems: ServerCartI
           );
         })}
       </div>
-      
+
       <div className="mt-8 pt-4 border-t flex justify-between items-center">
         <span className="text-xl font-bold">Total: ₹{total.toFixed(2)}</span>
         <Link href="/checkout"><Button size="lg">Proceed to Checkout</Button></Link>
