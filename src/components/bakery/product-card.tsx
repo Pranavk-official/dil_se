@@ -9,7 +9,9 @@ import { addToCartAction } from "@/actions/order-actions";
 import { toast } from "sonner";
 import { Clock, ShoppingBag } from "lucide-react";
 
-export function ProductCard({ product }: { product: Product }) {
+export type SerializedProduct = Omit<Product, "price"> & { price: number };
+
+export function ProductCard({ product }: { product: SerializedProduct }) {
   const { mutate, isPending } = useMutation({
     mutationFn: () => addToCartAction(product.id, 1),
     onSuccess: (res) => {
@@ -21,7 +23,6 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Card className="w-full flex flex-col h-full overflow-hidden group hover:shadow-lg transition-all duration-300 border-slate-200">
-      {/* Image Section */}
       <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
         {product.imageUrl ? (
           <img 
@@ -35,7 +36,6 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
         
-        {/* Badge for Type */}
         <div className="absolute top-2 right-2">
           {product.isPreBaked ? (
             <Badge className="bg-green-500 hover:bg-green-600">Ready to Eat</Badge>
@@ -51,7 +51,7 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="flex justify-between items-start">
           <h3 className="font-bold text-lg text-slate-800 line-clamp-1">{product.name}</h3>
           <span className="font-bold text-amber-700 text-lg">
-            ${Number(product.price).toFixed(2)}
+            ₹{product.price.toFixed(2)}
           </span>
         </div>
       </CardHeader>

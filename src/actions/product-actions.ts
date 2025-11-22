@@ -5,8 +5,8 @@ import { uploadImage } from "@/lib/cloudinary";
 import { createProductSchema } from "@/lib/validators/shop";
 import { revalidatePath } from "next/cache";
 
+// --- CREATE ---
 export async function createProductWithImageAction(formData: FormData) {
-  // 1. Handle Image Upload First
   const imageFile = formData.get("image") as File;
   let imageUrl = "";
   
@@ -15,7 +15,6 @@ export async function createProductWithImageAction(formData: FormData) {
     if (uploadedUrl) imageUrl = uploadedUrl;
   }
 
-  // 2. Parse other data
   const rawInput = {
     name: formData.get("name"),
     description: formData.get("description"),
@@ -24,13 +23,13 @@ export async function createProductWithImageAction(formData: FormData) {
     categoryId: formData.get("categoryId"),
     isPreBaked: formData.get("isPreBaked") === "on",
     bakingTimeMinutes: formData.get("bakingTimeMinutes"),
-    imageUrl: imageUrl // Inject the Cloudinary URL
+    imageUrl: imageUrl 
   };
 
   const result = createProductSchema.safeParse(rawInput);
   
   if (!result.success) {
-    return { success: false, message: "Invalid Data: " + JSON.stringify(result.error.flatten()) };
+    return { success: false, message: "Invalid Data" };
   }
 
   try {
@@ -38,9 +37,45 @@ export async function createProductWithImageAction(formData: FormData) {
       data: result.data
     });
     revalidatePath("/admin/products");
-    return { success: true, message: "Product created successfully" };
+    return { success: true, message: "Product created" };
+  } catch (e) {
+    return { success: false, message: "Database Error" };
+  }
+}
+
+// --- UPDATE ---
+export async function updateProductWithImageAction(id: string, formData: FormData) {
+  const imageFile = formData.get("image") as File;
+  let imageUrl = undefined;
+  
+  if (imageFile && imageFile.size > 0) {
+    const uploadedUrl = await uploadImage(imageFile);
+    if (uploadedUrl) imageUrl = uploadedUrl;
+  }
+
+  const rawInput = {
+    name: formData.get("name"),
+    description: formData.get("description"),
+    price: formData.get("price"),
+    stock: formData.get("stock"),
+    categoryId: formData.get("categoryId"),
+    isPreBaked: formData.get("isPreBaked") === "on",
+    bakingTimeMinutes: formData.get("bakingTimeMinutes"),
+    imageUrl: imageUrl 
+  };
+
+  const dataToUpdate: any = { ...rawInput };
+  if (!imageUrl) delete dataToUpdate.imageUrl;
+
+  try {
+    await prisma.product.update({
+      where: { id },
+      data: dataToUpdate
+    });
+    revalidatePath("/admin/products");
+    return { success: true, message: "Product updated" };
   } catch (e) {
     console.error(e);
-    return { success: false, message: "Database Error" };
+    return { success: false, message: "Update Error" };
   }
 }

@@ -1,25 +1,10 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { createProductSchema } from "@/lib/validators/shop";
 import { revalidatePath } from "next/cache";
-import { z } from "zod";
+import { createProductSchema } from "@/lib/validators/shop";
 
-export async function createProductAction(rawInput: z.infer<typeof createProductSchema>) {
-  const result = createProductSchema.safeParse(rawInput);
-  if (!result.success) return { success: false, message: "Invalid Data" };
-  
-  try {
-    await prisma.product.create({
-      data: result.data
-    });
-    revalidatePath("/admin/products");
-    return { success: true, message: "Product Created" };
-  } catch (e) {
-    return { success: false, message: "Database Error" };
-  }
-}
-
+// --- STATS ---
 export async function getDashboardStatsAction() {
   const activeOrders = await prisma.order.count({
     where: { status: { in: ["PENDING", "PREPARING"] } }
@@ -28,7 +13,7 @@ export async function getDashboardStatsAction() {
   const lowStockItems = await prisma.product.count({
     where: { 
       isPreBaked: true,
-      stock: { lte: 10 } // Hardcoded threshold for now
+      stock: { lte: 10 }
     }
   });
 
@@ -48,5 +33,21 @@ export async function createCategoryAction(formData: FormData) {
     return { success: true, message: "Category Created" };
   } catch (e) {
     return { success: false, message: "Category creation failed" };
+  }
+}
+
+export async function updateCategoryAction(id: string, formData: FormData) {
+  const name = formData.get("name") as string;
+  const slug = name.toLowerCase().replace(/ /g, '-');
+  
+  try {
+    await prisma.productCategory.update({
+      where: { id },
+      data: { name, slug }
+    });
+    revalidatePath("/admin/categories");
+    return { success: true, message: "Category Updated" };
+  } catch (e) {
+    return { success: false, message: "Update failed" };
   }
 }

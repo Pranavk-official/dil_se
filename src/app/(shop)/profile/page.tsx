@@ -45,12 +45,12 @@ export default async function ProfilePage() {
                 {order.items.map(item => (
                   <div key={item.id} className="flex justify-between text-sm">
                     <span>{item.quantity}x {item.product.name}</span>
-                    <span>${Number(item.price).toFixed(2)}</span>
+                    <span>₹{Number(item.price).toFixed(2)}</span>
                   </div>
                 ))}
               </div>
               <div className="flex justify-between items-center border-t pt-4">
-                <span className="font-bold">Total: ${Number(order.totalAmount).toFixed(2)}</span>
+                <span className="font-bold">Total: ₹{Number(order.totalAmount).toFixed(2)}</span>
                 <ReorderButton orderId={order.id} />
               </div>
             </CardContent>

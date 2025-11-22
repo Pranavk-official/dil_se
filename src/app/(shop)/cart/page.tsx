@@ -28,13 +28,13 @@ export default async function CartPage() {
               <h3 className="font-medium">{item.product.name}</h3>
               <p className="text-sm text-muted-foreground">Qty: {item.quantity}</p>
             </div>
-            <div className="font-bold">$ {Number(item.product.price) * item.quantity}</div>
+            <div className="font-bold">₹{Number(item.product.price).toFixed(2)}</div>
           </div>
         ))}
       </div>
       
       <div className="mt-8 pt-4 border-t flex justify-between items-center">
-        <span className="text-xl font-bold">Total: $ {total.toFixed(2)}</span>
+        <span className="text-xl font-bold">Total: ₹{total.toFixed(2)}</span>
         <Link href="/checkout"><Button size="lg">Proceed to Checkout</Button></Link>
       </div>
     </div>

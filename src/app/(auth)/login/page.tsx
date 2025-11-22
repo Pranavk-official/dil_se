@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useSetAtom } from "jotai";
 import { userAtom } from "@/lib/store";
@@ -31,6 +31,7 @@ export default function LoginPage() {
   const setUser = useSetAtom(userAtom);
   const router = useRouter();
 
+  // --- FORM 1: EMAIL STEP ---
   const emailForm = useForm<EmailFormData>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: "" },
@@ -54,10 +55,18 @@ export default function LoginPage() {
     requestOtpMutation.mutate(data);
   }
 
+  // --- FORM 2: OTP STEP ---
   const otpForm = useForm<OtpFormData>({
     resolver: zodResolver(otpSchema),
     defaultValues: { email: "", otp: "" },
   });
+
+  // FIX: Sync the email to the OTP form when it changes
+  useEffect(() => {
+    if (emailForOtp) {
+      otpForm.setValue("email", emailForOtp);
+    }
+  }, [emailForOtp, otpForm]);
 
   const verifyOtpMutation = useMutation({
     mutationFn: async (data: OtpFormData) => {
@@ -75,8 +84,9 @@ export default function LoginPage() {
     onError: (err) => setServerError(err.message),
   });
 
-  function onOtpSubmit(data: { otp: string }) {
-    verifyOtpMutation.mutate({ email: emailForOtp, otp: data.otp });
+  function onOtpSubmit(data: OtpFormData) {
+    // Now 'data' contains both email (from setValue) and otp (from input)
+    verifyOtpMutation.mutate(data);
   }
 
   return (

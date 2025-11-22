@@ -15,7 +15,11 @@ export async function uploadImage(file: File): Promise<string | null> {
 
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
-        { folder: "dil-se-bakery-products" },
+        { 
+          folder: "dil-se-bakery-products",
+          // Resize to max 800x800, maintaining aspect ratio
+          transformation: [{ width: 800, height: 800, crop: "limit" }]
+        },
         (error, result) => {
           if (error) {
             console.error("Cloudinary Upload Error:", error);
