@@ -132,4 +132,4 @@ bun vitest
 
 ---
 
-Made with ❤️ by Arch Lad
+Made with ❤️ by Pranav K
